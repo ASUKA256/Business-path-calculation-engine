@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="蓉微智芯商业可行性决策平台：经营测算、价格边界、复购门槛与经营沙盘。" />
+  <meta name="theme-color" content="#203747" />
+  <title>蓉微智芯｜商业可行性决策平台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div>
+          <p class="eyebrow">RWMedChip · Commercial Feasibility</p>
+          <h1>蓉微智芯商业可行性决策平台</h1>
+        </div>
+      </div>
+      <nav class="main-nav" aria-label="主导航">
+        <button type="button" class="nav-button active" data-view="overview">决策总览</button>
+        <button type="button" class="nav-button" data-view="workbench">经营沙盘</button>
+        <button type="button" class="nav-button" data-view="evidence">数据依据</button>
+      </nav>
+      <div class="top-actions">
+        <span class="save-state" id="saveState">已载入默认情景</span>
+        <button type="button" class="quiet-button" id="exportBtn">导出方案</button>
+        <label class="quiet-button file-button" for="importInput">导入方案</label>
+        <input id="importInput" type="file" accept="application/json" hidden />
+        <button type="button" class="solid-button" id="resetBtn">恢复情景</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view active" id="overviewView" data-view-panel="overview">
+        <section class="page-intro">
+          <div>
+            <p class="section-kicker">决策总览</p>
+            <h2>先明确经营状态，再判断收入、价格与复购条件</h2>
+          </div>
+          <p>默认数据来自当前商业测算台账。页面参数可实时修改，所有结果均按年度口径计算。</p>
+        </section>
+
+        <section class="scenario-section" aria-labelledby="scenarioHeading">
+          <div class="section-heading">
+            <div>
+              <span class="section-number">01</span>
+              <h3 id="scenarioHeading">经营情景</h3>
+            </div>
+            <span class="context-label" id="scenarioStage">稳定运营</span>
+          </div>
+          <div class="scenario-grid" id="scenarioGrid"></div>
+        </section>
+
+        <section class="overview-results" aria-labelledby="overviewResultsHeading">
+          <div class="section-heading">
+            <div>
+              <span class="section-number">02</span>
+              <h3 id="overviewResultsHeading">核心经营结果</h3>
+            </div>
+            <span class="context-label neutral" id="costModeLabel">目标毛利口径</span>
+          </div>
+          <div class="metric-strip">
+            <article class="metric-primary">
+              <span>年收入</span>
+              <strong id="ovTotalRevenue">—</strong>
+              <small id="ovRevenueNote">按当前参数计算</small>
+            </article>
+            <article><span>毛利润</span><strong id="ovGrossProfit">—</strong><small>未扣固定经营费用</small></article>
+            <article><span>综合毛利率</span><strong id="ovGrossMargin">—</strong><small id="ovMarginNote">按目标毛利口径</small></article>
+            <article><span>持续收入占比</span><strong id="ovRecurringShare">—</strong><small>耗材、模型与支持收入</small></article>
+            <article><span>客户年度成本</span><strong id="ovCustomerCost">—</strong><small id="ovBudgetUsage">—</small></article>
+            <article><span>价格判断</span><strong id="ovPriceStatus" class="status-value">—</strong><small id="ovPriceRange">—</small></article>
+          </div>
+
+          <div class="decision-grid">
+            <article class="decision-panel revenue-panel">
+              <div class="panel-heading">
+                <div><p>收入结构</p><h4>各业务收入贡献</h4></div>
+                <strong id="ovRecurringRevenue">—</strong>
+              </div>
+              <div class="stacked-bar" id="ovRevenueBar"></div>
+              <div class="revenue-legend" id="ovRevenueLegend"></div>
+            </article>
+
+            <article class="decision-panel">
+              <div class="panel-heading"><div><p>价格边界</p><h4>企业成本与客户预算</h4></div></div>
+              <div class="price-scale">
+                <div class="price-track">
+                  <i class="marker min" id="ovMinMarker"></i>
+                  <i class="marker current" id="ovCurrentMarker"></i>
+                  <i class="marker max" id="ovMaxMarker"></i>
+                </div>
+                <div class="price-label-row">
+                  <span id="ovMinLabel">—</span>
+                  <span id="ovCurrentLabel">—</span>
+                  <span id="ovMaxLabel">—</span>
+                </div>
+              </div>
+              <p class="panel-footnote">模型包费用作为可选增值服务，未计入基础客户年度负担。</p>
+            </article>
+
+            <article class="decision-panel diagnosis-panel">
+              <div class="panel-heading"><div><p>复购门槛</p><h4 id="ovDiagnosisTitle">当前主要约束</h4></div></div>
+              <p class="diagnosis-copy" id="ovDiagnosisText">—</p>
+              <div class="diagnosis-list">
+                <div><span>耗材目标</span><strong id="ovTargetShare">—</strong></div>
+                <div><span>期望有效客户</span><strong id="ovEffectiveCustomers">—</strong></div>
+                <div><span>最低复购率</span><strong id="ovMinRepurchase">—</strong></div>
+                <div><span>最低有效客户</span><strong id="ovMinCustomers">—</strong></div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="parameter-section" aria-labelledby="parameterHeading">
+          <div class="section-heading">
+            <div><span class="section-number">03</span><h3 id="parameterHeading">关键参数</h3></div>
+            <button type="button" class="text-button" id="toggleMoreParams" aria-expanded="false">展开更多参数</button>
+          </div>
+          <div class="parameter-grid" id="overviewPrimaryFields"></div>
+          <div class="parameter-grid secondary-fields" id="overviewMoreFields" hidden></div>
+        </section>
+
+        <section class="condition-summary">
+          <p class="section-kicker light">条件式判断</p>
+          <h3 id="summaryScenarioName">当前情景</h3>
+          <p id="conditionalSummary">—</p>
+          <div class="summary-tags">
+            <span>公开价格</span><span>同类校准</span><span>运营假设</span><span>反推口径</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="workbenchView" data-view-panel="workbench" hidden>
+        <section class="page-intro workbench-intro">
+          <div>
+            <p class="section-kicker">经营沙盘</p>
+            <h2>把收入、成本、费用、产能和资金占用放到同一套模型中</h2>
+          </div>
+          <p>未取得企业数据的模块默认关闭。启用后可录入演示假设或企业实测值，系统将计算经营利润、净利润、盈亏平衡与资金需求。</p>
+        </section>
+
+        <div class="workbench-layout">
+          <aside class="workbench-nav" aria-label="经营沙盘章节">
+            <a href="#wbRevenue">收入与直接成本</a>
+            <a href="#wbOperating">经营费用与净利润</a>
+            <a href="#wbCapacity">产能与交付</a>
+            <a href="#wbCashflow">现金流与资金需求</a>
+            <a href="#wbComparison">情景比较</a>
+            <a href="#wbCustomers">客户适配</a>
+          </aside>
+
+          <div class="workbench-content">
+            <section class="work-section" id="wbRevenue">
+              <div class="work-section-heading">
+                <div><span>01</span><h3>收入与直接成本</h3></div>
+                <div class="segmented-control" role="group" aria-label="成本口径">
+                  <button type="button" data-cost-mode="target" class="active">目标毛利口径</button>
+                  <button type="button" data-cost-mode="actual">实际成本口径</button>
+                </div>
+              </div>
+              <div class="notice-line" id="costModeNotice">毛利润按各业务目标毛利率测算；成本控制上限用于价格边界判断。</div>
+              <div class="subsection-title"><h4>经营参数</h4><span>与决策总览共用</span></div>
+              <div class="parameter-grid" id="wbCommercialFields"></div>
+              <div class="subsection-title"><h4 id="costFieldsTitle">目标毛利参数</h4><span id="costFieldsNote">默认值来自表 4 财务口径</span></div>
+              <div class="parameter-grid" id="wbCostFields"></div>
+              <div class="result-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>收入板块</th><th>收入</th><th>直接成本</th><th>毛利润</th><th>毛利率</th></tr></thead>
+                  <tbody id="wbRevenueTableBody"></tbody>
+                  <tfoot><tr><th>合计</th><th id="wbTotalRevenue">—</th><th id="wbDirectCost">—</th><th id="wbGrossProfit">—</th><th id="wbGrossMargin">—</th></tr></tfoot>
+                </table>
+              </div>
+            </section>
+
+            <section class="work-section" id="wbOperating">
+              <div class="work-section-heading">
+                <div><span>02</span><h3>经营费用与净利润</h3></div>
+                <label class="switch"><input type="checkbox" id="operatingToggle" /><i></i><span>纳入经营费用</span></label>
+              </div>
+              <div class="notice-line muted">关闭时，网站只展示毛利润。启用后所得结果属于经营情景测算，尚需企业真实费用校准。</div>
+              <div class="inline-actions"><button type="button" class="quiet-button" id="loadOperatingDemo">载入演示假设</button><button type="button" class="text-button" id="clearOperating">清空费用</button></div>
+              <div class="parameter-grid" id="operatingFields"></div>
+              <div class="profit-waterfall" id="operatingResults"></div>
+              <div class="break-even-grid" id="breakEvenResults"></div>
+            </section>
+
+            <section class="work-section" id="wbCapacity">
+              <div class="work-section-heading">
+                <div><span>03</span><h3>产能与交付约束</h3></div>
+                <label class="switch"><input type="checkbox" id="capacityToggle" /><i></i><span>启用产能检查</span></label>
+              </div>
+              <div class="notice-line muted">未填写的产能指标不参与判断，避免用假设替代企业实际能力。</div>
+              <div class="parameter-grid" id="capacityFields"></div>
+              <div class="utilization-grid" id="capacityResults"></div>
+            </section>
+
+            <section class="work-section" id="wbCashflow">
+              <div class="work-section-heading">
+                <div><span>04</span><h3>现金流与资金需求</h3></div>
+                <label class="switch"><input type="checkbox" id="cashflowToggle" /><i></i><span>启用简化现金流</span></label>
+              </div>
+              <div class="notice-line muted">采用应收、存货和应付的简化营运资金口径，不替代正式财务预测。</div>
+              <div class="parameter-grid" id="cashflowFields"></div>
+              <div class="cashflow-grid" id="cashflowResults"></div>
+            </section>
+
+            <section class="work-section" id="wbComparison">
+              <div class="work-section-heading"><div><span>05</span><h3>四种经营情景比较</h3></div></div>
+              <div class="result-table-wrap">
+                <table class="data-table scenario-comparison">
+                  <thead><tr><th>场景</th><th>年收入</th><th>毛利润</th><th>毛利率</th><th>持续收入占比</th><th>客户年度成本</th><th>主要判断</th></tr></thead>
+                  <tbody id="scenarioComparisonBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="work-section" id="wbCustomers">
+              <div class="work-section-heading">
+                <div><span>06</span><h3>客户适配与进入顺序</h3></div>
+                <div class="segmented-control score-control" role="group" aria-label="评分口径">
+                  <button type="button" data-score-mode="base" class="active">综合适配</button>
+                  <button type="button" data-score-mode="entry">近期进入</button>
+                  <button type="button" data-score-mode="recurring">长期复购</button>
+                </div>
+              </div>
+              <div class="notice-line muted">评分用于比较客户类型，不代表成交概率。客户画像最终仍需与全组客户调研结论合并。</div>
+              <div class="customer-ranking" id="customerRanking"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="evidenceView" data-view-panel="evidence" hidden>
+        <section class="page-intro">
+          <div><p class="section-kicker">数据依据</p><h2>区分公开资料、经营假设与待企业校准数据</h2></div>
+          <p>网站不把情景假设包装成企业事实。参数来源、计算范围和后续替换方式均在本页保留。</p>
+        </section>
+        <section class="evidence-grid" id="sourceList"></section>
+        <section class="formula-section">
+          <div class="section-heading"><div><span class="section-number">02</span><h3>核心计算关系</h3></div></div>
+          <div class="formula-grid">
+            <article><h4>耗材收入</h4><code>存量装机 × 活跃率 × 复购率 × 年度批次 × 单批用量 × 芯片售价</code></article>
+            <article><h4>客户年度成本</h4><code>设备售价 ÷ 摊销年限 ＋ 支持费 ＋ 年度批次 × 单批用量 × 芯片售价</code></article>
+            <article><h4>企业最低售价</h4><code>单位成本 ÷（1－目标毛利率）</code></article>
+            <article><h4>最低复购率</h4><code>目标耗材收入 ÷（存量装机 × 活跃率 × 批次 × 用量 × 售价）</code></article>
+            <article><h4>经营利润</h4><code>毛利润－人员、场地、研发、销售、管理等经营费用</code></article>
+            <article><h4>启动资金需求</h4><code>初始投入＋应收与存货占用－应付账款－已落实融资</code></article>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer>
+      <span>蓉微智芯商业可行性决策平台 · 本地计算，不上传企业数据</span>
+      <span id="footerVersion">版本 2.0</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./data.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
